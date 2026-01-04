@@ -3,6 +3,7 @@ package com.ecommerce.recommendation
 import org.apache.spark.sql.SparkSession
 import com.ecommerce.recommendation.data.DataGenerator
 import com.ecommerce.recommendation.engine.CollaborativeFilteringEngine
+import org.apache.spark.sql.functions._
 
 object RecommendationApp {
   
@@ -56,11 +57,11 @@ object RecommendationApp {
   def trainModel(spark: SparkSession): Unit = {
     println("Training recommendation model...")
     
-    // Load data
+    // Load data from Parquet
     val interactions = spark.read
-      .option("header", "true")
-      .option("inferSchema", "true")
-      .csv("data/interactions")
+      .parquet("data/interactions")
+      .filter(col("interactionType").isin("purchase", "cart")) // Partition pruning
+      .cache() // Cache for multiple operations
     
     // Train model
     val engine = new CollaborativeFilteringEngine(spark)
@@ -75,11 +76,9 @@ object RecommendationApp {
   def getRecommendations(spark: SparkSession, userId: Int): Unit = {
     println(s"Getting recommendations for user $userId...")
     
-    // Load data
+    // Load data from Parquet
     val products = spark.read
-      .option("header", "true")
-      .option("inferSchema", "true")
-      .csv("data/products")
+      .parquet("data/products")
     
     // Load model and get recommendations
     val engine = new CollaborativeFilteringEngine(spark)

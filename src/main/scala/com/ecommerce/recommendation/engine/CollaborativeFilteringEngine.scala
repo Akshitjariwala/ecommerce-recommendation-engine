@@ -100,7 +100,7 @@ class CollaborativeFilteringEngine(spark: SparkSession) {
         products.filter($"productId" =!= productId)
           .orderBy(rand())
           .limit(numRecommendations)
-          .withColumn("similarity_score", lit(0.8 + rand() * 0.2))
+          .withColumn("similarity_score", lit(0.8) + rand() * lit(0.2))
           .withColumn("rank", row_number().over(
             org.apache.spark.sql.expressions.Window.orderBy(desc("similarity_score"))
           ))

@@ -70,9 +70,7 @@ object RecommendationAPI {
     }
     
     val products = spark.read
-      .option("header", "true")
-      .option("inferSchema", "true")
-      .csv("data/products")
+      .parquet("data/products")
     
     val routes = createRoutes(engine, products, spark)
     
